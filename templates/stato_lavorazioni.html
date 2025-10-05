@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stato Lavorazioni - Database B2B</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #212529;
+        }
+        
+        .main-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin: 0.25rem auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #dee2e6;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+            color: white;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .controls-section {
+            background: #dee2e6;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #ced4da;
+        }
+        
+        .form-control {
+            background: #dee2e6;
+            border: 1px solid #ced4da;
+            color: #495057;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .form-control-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+        
+        .form-control:focus {
+            background: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            color: #495057;
+        }
+        
+        .form-control::placeholder {
+            color: #6c757d;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #0d6efd, #0b5ed7);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #0b5ed7, #0a58ca);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #5c636a;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #198754, #157347);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(45deg, #157347, #146c43);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+        }
+        
+        .btn-outline-danger {
+            border: 2px solid #dc3545;
+            color: #dc3545;
+            background: transparent;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-danger:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .grid-table {
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #6c757d;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .grid-table th {
+            background: #343a40;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 6px 3px;
+            text-align: center;
+            border-bottom: 2px solid #495057;
+            border-right: 1px solid #495057;
+            font-size: 0.7rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .grid-table td {
+            padding: 3px 2px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            border-right: 1px solid #e9ecef;
+            vertical-align: middle;
+            background: #ffffff;
+        }
+        
+        /* Excel-like alternating row colors */
+        .grid-table tbody tr:nth-child(even) td {
+            background: #f8f9fa;
+        }
+        
+        .grid-table tbody tr:hover td {
+            background: #e3f2fd !important;
+            box-shadow: inset 0 0 0 1px #2196f3;
+        }
+        
+
+        
+        .grid-table .footer-row {
+            background: #495057 !important;
+            font-weight: 700;
+            color: #ffffff !important;
+            border-top: 2px solid #343a40;
+        }
+        
+        .grid-table .footer-row td {
+            background: #495057 !important;
+            color: #ffffff !important;
+            border-right: 1px solid #6c757d;
+            font-weight: 700;
+        }
+        
+        .grid-cell {
+            padding: 2px 3px;
+            border-radius: 2px;
+            font-weight: 600;
+            font-size: 0.65rem;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 18px;
+            line-height: 1.2;
+            border: 1px solid transparent;
+        }
+        
+        .grid-cell:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            position: relative;
+            border: 1px solid #495057;
+        }
+        
+        /* Color scheme for different day ranges */
+        .days-0-5 { 
+            background-color: #ADD8E6; 
+            color: #000000;
+        }
+        .days-6-10 { 
+            background-color: #FFFF00; 
+            color: #000000;
+        }
+        .days-11-15 { 
+            background-color: #FFA500; 
+            color: #000000;
+        }
+        .days-16-plus { 
+            background-color: #FF0000; 
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .status-consegnata { 
+            background-color: #008000; 
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .status-non-autorizzata { 
+            background-color: #808080; 
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .legend-container {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 0.3rem;
+            margin-top: 0.3rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin: 0 8px 4px 0;
+            color: #495057;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+            border: 1px solid #ced4da;
+        }
+        
+        /* Legend colors to match grid colors */
+        .legend-color.days-0-5 { background-color: #ADD8E6; }
+        .legend-color.days-6-10 { background-color: #FFFF00; }
+        .legend-color.days-11-15 { background-color: #FFA500; }
+        .legend-color.days-16-plus { background-color: #FF0000; }
+        .legend-color.status-consegnata { background-color: #008000; }
+        .legend-color.status-non-autorizzata { background-color: #808080; }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            color: #0d6efd;
+        }
+        
+        .loading-spinner .spinner-border {
+            color: #0d6efd;
+        }
+        
+        .page-title {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 0.1rem;
+            font-size: 1.25rem;
+        }
+        
+        .welcome-text {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+        
+        .logo-container {
+            text-align: left;
+            margin-bottom: 0.1rem;
+        }
+        
+        .logo-container img {
+            max-width: 40px;
+            height: auto;
+            filter: brightness(1.2);
+        }
+        
+        .connection-count {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+        
+        .alert {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            border-radius: 8px;
+        }
+        
+        .nav-section {
+            background-color: #dee2e6;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-bottom: 0;
+        }
+        
+        .nav-buttons .btn {
+            font-size: 0.8rem;
+            padding: 6px 15px;
+        }
+        
+        /* Make sure table is responsive */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        /* Compact table for better data visibility */
+        .grid-table {
+            font-size: 0.7rem;
+            table-layout: fixed;
+            width: 100%;
+        }
+        
+        .grid-table th,
+        .grid-table td {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Remove last column border */
+        .grid-table th:last-child,
+        .grid-table td:last-child {
+            border-right: none;
+        }
+        
+        .grid-table th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header-section">
+                <div class="row align-items-center">
+                    <div class="col-md-1">
+                        <div class="logo-container">
+                            <img src="{{ url_for('static', filename='images/logo_2.png') }}" alt="Logo" onerror="this.style.display='none'">
+                        </div>
+                    </div>
+                    <div class="col-md-9 text-center">
+                        <h1 class="page-title">Stato Lavorazioni B2B</h1>
+                        <p class="welcome-text">Benvenuto, {{ username }}</p>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <div class="connection-count">
+                            <span id="last-updated">Caricamento...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-buttons">
+                    <a href="{{ url_for('choice') }}" class="btn btn-secondary">
+                        ← Torna alla Scelta
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+                        Esci
+                    </a>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-sm" id="search-input" placeholder="Cerca per targa o flotta...">
+                            <button class="btn btn-primary btn-sm" type="button" onclick="app.fetchData()">
+                                Cerca
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-8 text-end">
+                        <button class="btn btn-secondary btn-sm" id="reset-filters">
+                            Ripristina Filtri
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="app.fetchData()">
+                            Aggiorna
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="loading-spinner" class="loading-spinner">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Caricamento...</span>
+                </div>
+                <span class="ms-2">Caricamento dati...</span>
+            </div>
+            
+            <div id="grid-table-container" class="table-responsive" style="display: none;">
+                <!-- Grid table will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/stato_lavorazioni.js') }}"></script>
+</body>
+</html> 

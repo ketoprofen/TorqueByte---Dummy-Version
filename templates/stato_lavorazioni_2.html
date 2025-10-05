@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stato Lavorazioni 2 B2B - Database B2B</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #212529;
+        }
+        
+        .main-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin: 0.25rem auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #dee2e6;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+            color: white;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-section {
+            background-color: #dee2e6;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0;
+        }
+        
+        .nav-buttons .btn {
+            font-size: 0.8rem;
+            padding: 6px 15px;
+        }
+        
+        .fleet-display {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .nav-buttons-right {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .controls-section {
+            background: #dee2e6;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #ced4da;
+        }
+        
+        .form-control {
+            background: #dee2e6;
+            border: 1px solid #ced4da;
+            color: #495057;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .form-control-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+        
+        .form-control:focus {
+            background: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            color: #495057;
+        }
+        
+        .form-control::placeholder {
+            color: #6c757d;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #0d6efd, #0b5ed7);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #0b5ed7, #0a58ca);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #5c636a;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #198754, #157347);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(45deg, #157347, #146c43);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+        }
+        
+        .btn-outline-danger {
+            border: 2px solid #dc3545;
+            color: #dc3545;
+            background: transparent;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-danger:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .grid-table {
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #6c757d;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .grid-table th {
+            background: #343a40;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 6px 3px;
+            text-align: center;
+            border-bottom: 2px solid #495057;
+            border-right: 1px solid #495057;
+            font-size: 0.7rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .grid-table td {
+            padding: 3px 2px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            border-right: 1px solid #e9ecef;
+            vertical-align: middle;
+            background: #ffffff;
+        }
+        
+        /* Excel-like alternating row colors */
+        .grid-table tbody tr:nth-child(even) td {
+            background: #f8f9fa;
+        }
+        
+        .grid-table tbody tr:hover td {
+            background: #e3f2fd !important;
+            box-shadow: inset 0 0 0 1px #2196f3;
+        }
+        
+        .grid-table .footer-row {
+            background: #495057 !important;
+            font-weight: 700;
+            color: #ffffff !important;
+            border-top: 2px solid #343a40;
+        }
+        
+        .grid-table .footer-row td {
+            background: #495057 !important;
+            color: #ffffff !important;
+            border-right: 1px solid #6c757d;
+            font-weight: 700;
+        }
+        
+        .grid-cell {
+            padding: 2px 3px;
+            border-radius: 2px;
+            font-weight: 600;
+            font-size: 0.65rem;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 18px;
+            line-height: 1.2;
+            border: 1px solid transparent;
+            color: #000000;
+        }
+        
+        .grid-cell:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            position: relative;
+            border: 1px solid #495057;
+        }
+        
+        .legend-container {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 0.3rem;
+            margin-top: 0.3rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin: 0 8px 4px 0;
+            color: #495057;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+            border: 1px solid #ced4da;
+        }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            color: #0d6efd;
+        }
+        
+        .loading-spinner .spinner-border {
+            color: #0d6efd;
+        }
+        
+        .page-title {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 0.1rem;
+            font-size: 1.25rem;
+            text-align: center;
+        }
+        
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            margin-bottom: 0.1rem;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .welcome-text {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .logo-container {
+            text-align: left;
+            margin-bottom: 0.1rem;
+        }
+        
+        .logo-container img {
+            max-width: 40px;
+            height: auto;
+            filter: brightness(1.2);
+        }
+        
+        .connection-count {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+        
+        .alert {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            border-radius: 8px;
+        }
+        
+        /* Compact table for better data visibility */
+        .grid-table {
+            font-size: 0.7rem;
+            table-layout: fixed;
+            width: 100%;
+        }
+        
+        .grid-table th,
+        .grid-table td {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Remove last column border */
+        .grid-table th:last-child,
+        .grid-table td:last-child {
+            border-right: none;
+        }
+        
+        .grid-table th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        /* Make sure table is responsive */
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header-section">
+                <div class="row align-items-center">
+                    <div class="col-md-1">
+                        <div class="logo-container">
+                            <img src="{{ url_for('static', filename='images/logo_2.png') }}" alt="Logo" onerror="this.style.display='none'">
+                        </div>
+                    </div>
+                    <div class="col-md-9 text-center">
+                        <h1 class="page-title">Stato Lavorazioni 2 B2B</h1>
+                        <p class="page-subtitle">Codifica Colore per Flotta - Rotazione Automatica</p>
+                        <p class="welcome-text">Benvenuto, {{ username }}</p>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <div class="connection-count">
+                            <span id="last-updated">Caricamento...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-buttons">
+                    <div class="fleet-display">
+                        <span id="current-fleet-display" style="color: #0d6efd; font-weight: bold; font-size: 1.1rem;">
+                            Caricamento...
+                        </span>
+                    </div>
+                    <div class="nav-buttons-right">
+                        <a href="{{ url_for('choice') }}" class="btn btn-secondary">
+                            ← Torna alla Scelta
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+                            Esci
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-sm" id="search-input" placeholder="Cerca per targa o flotta...">
+                            <button class="btn btn-primary btn-sm" type="button" onclick="app.fetchData()">
+                                Cerca
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-8 text-end">
+                        <button class="btn btn-secondary btn-sm" id="reset-filters">
+                            Ripristina Filtri
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="app.fetchData()">
+                            Aggiorna
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="loading-spinner" class="loading-spinner">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Caricamento...</span>
+                </div>
+                <span class="ms-2">Caricamento dati...</span>
+            </div>
+            
+            <div id="grid-table-container" class="table-responsive" style="display: none;">
+                <!-- Grid table will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Vue app for stato lavorazioni 2 grid with flotta-based coloring
+        const app = {
+            // Fleet rotation properties
+            currentFleetIndex: 0,
+            fleetRotationData: null,
+            rotationTimer: null,
+            fleetList: ['DRIVALIA', 'ALD', 'AUTOTORINO', 'STELLANTIS', 'LEONORI', 'MIRAUTO', 'AUTOMOBILE ROMA', 'FLEXAUTO', 'ALTRE'],
+            isShowingAll: false,
+            
+            // Initialize the application
+            init: function() {
+                this.setupEventListeners();
+                this.fetchData();
+                
+                // Auto refresh every 60 seconds
+                setInterval(function() {
+                    app.fetchData();
+                }, 60000);
+                
+                // Start fleet rotation
+                this.startFleetRotation();
+            },
+            
+            // Setup event listeners
+            setupEventListeners: function() {
+                document.getElementById('reset-filters').addEventListener('click', this.resetFilters);
+                document.getElementById('search-input').addEventListener('input', this.handleSearchInput);
+            },
+            
+            // Fetch grid data from API (using flotta endpoint)
+            fetchData: function() {
+                const loading = document.getElementById('loading-spinner');
+                const gridContainer = document.getElementById('grid-table-container');
+                
+                // Show loading spinner
+                loading.style.display = 'flex';
+                gridContainer.style.display = 'none';
+                
+                // Get search filter
+                const searchInput = document.getElementById('search-input').value.trim();
+                let url = '/api/grid_data_flotta';
+                
+                if (searchInput) {
+                    url += `?search=${encodeURIComponent(searchInput)}`;
+                }
+                
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Store data for fleet rotation
+                        this.fleetRotationData = data;
+                        
+                        // If user is searching, show all data without fleet filter
+                        if (searchInput.trim()) {
+                            this.renderGrid(data, 'RICERCA');
+                        } else {
+                            // Render with current fleet filter
+                            this.renderCurrentFleet();
+                        }
+                        
+                        loading.style.display = 'none';
+                        gridContainer.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Errore nel caricamento dei dati:', error);
+                        loading.style.display = 'none';
+                        gridContainer.innerHTML = '<div class="alert alert-danger">Errore nel caricamento dei dati. Riprova più tardi.</div>';
+                        gridContainer.style.display = 'block';
+                    });
+            },
+            
+            // Render the grid
+            renderGrid: function(data, currentFleetName = '') {
+                const { status_columns, status_vehicles, status_counts, total_count } = data;
+                const tableContainer = document.getElementById('grid-table-container');
+                
+                // Update the fleet display in the banner
+                const fleetDisplay = document.getElementById('current-fleet-display');
+                if (fleetDisplay) {
+                    if (currentFleetName && currentFleetName !== 'TUTTE LE FLOTTE') {
+                        fleetDisplay.textContent = `Visualizzazione: ${currentFleetName}`;
+                    } else if (currentFleetName === 'TUTTE LE FLOTTE') {
+                        fleetDisplay.textContent = 'Visualizzazione: TUTTE LE FLOTTE';
+                    } else {
+                        fleetDisplay.textContent = 'Caricamento...';
+                    }
+                }
+                
+                // Sort vehicles by color when showing all fleets
+                let sortedStatusVehicles = {};
+                if (currentFleetName === 'TUTTE LE FLOTTE') {
+                    // Define color priority order for sorting (top to bottom)
+                    const colorPriority = {
+                        '#B3FFB3': 1,  // DRIVALIA - Light bright green
+                        '#FFE066': 2,  // ALD - Light yellow
+                        '#FFB366': 3,  // AUTOTORINO - Light orange
+                        '#D9B3FF': 4,  // STELLANTIS - Light purple
+                        '#FF9999': 5,  // LEONORI - Light red/pink
+                        '#66B3FF': 6,  // MIRAUTO - Light blue
+                        '#66FFFF': 7,  // AUTOMOBILE ROMA - Light cyan
+                        '#FF66FF': 8,  // FLEXAUTO - Light magenta
+                        '#CCCCCC': 9   // ALTRE - Light gray
+                    };
+                    
+                    // Sort vehicles in each column by color
+                    for (const status of status_columns) {
+                        const vehicles = status_vehicles[status] || [];
+                        sortedStatusVehicles[status] = vehicles.slice().sort((a, b) => {
+                            const aPriority = colorPriority[a.color] || 999;
+                            const bPriority = colorPriority[b.color] || 999;
+                            
+                            // Primary sort: by color priority
+                            if (aPriority !== bPriority) {
+                                return aPriority - bPriority;
+                            }
+                            
+                            // Secondary sort: by targa (alphabetical) within same color
+                            return a.targa.localeCompare(b.targa);
+                        });
+                    }
+                } else {
+                    // Use original vehicles order for individual fleet views
+                    sortedStatusVehicles = status_vehicles;
+                }
+                
+                // Create table
+                let tableHTML = '<table id="grid-table" class="grid-table"><thead><tr>';
+                
+                // Add column headers (removed row numbering)
+                for (const status of status_columns) {
+                    tableHTML += `<th>${status}</th>`;
+                }
+                tableHTML += '</tr></thead><tbody>';
+                
+                // Determine the maximum number of vehicles in any column
+                let maxVehicles = 0;
+                for (const status of status_columns) {
+                    const vehicles = sortedStatusVehicles[status] || [];
+                    maxVehicles = Math.max(maxVehicles, vehicles.length);
+                }
+                
+                // Add vehicle rows
+                for (let i = 0; i < maxVehicles; i++) {
+                    tableHTML += '<tr>';
+                    
+                    for (const status of status_columns) {
+                        const vehicles = sortedStatusVehicles[status] || [];
+                        const vehicle = vehicles[i];
+                        
+                        if (vehicle) {
+                            tableHTML += `<td>
+                                <div class="grid-cell" 
+                                     style="background-color: ${vehicle.color};"
+                                     title="Targa: ${vehicle.targa} | Flotta: ${vehicle.flotta || 'N/A'} | Modello: ${vehicle.modello || 'N/A'}">
+                                    ${vehicle.targa}
+                                </div>
+                            </td>`;
+                        } else {
+                            tableHTML += '<td></td>';
+                        }
+                    }
+                    
+                    tableHTML += '</tr>';
+                }
+                
+                // Add footer row with counts
+                tableHTML += '<tr class="footer-row">';
+                for (const status of status_columns) {
+                    tableHTML += `<td>${status_counts[status] || 0}</td>`;
+                }
+                tableHTML += '</tr>';
+                
+                tableHTML += '</tbody></table>';
+                
+                // Add legend for flotta colors (removed fleet display from here)
+                tableHTML += `
+                <div class="legend-container mt-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2" style="color: #495057; font-size: 0.8rem;">
+                                Legenda Colori Flotta:
+                            </h6>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #B3FFB3;"></div> DRIVALIA</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #FFE066;"></div> ALD</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #FFB366;"></div> AUTOTORINO</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #D9B3FF;"></div> STELLANTIS</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #FF9999;"></div> LEONORI</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #66B3FF;"></div> MIRAUTO</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #66FFFF;"></div> AUTOMOBILE ROMA</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #FF66FF;"></div> FLEXAUTO</div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: #CCCCCC;"></div> ALTRE</div>
+                        </div>
+                        <div class="connection-count">
+                            <span id="last-updated">Ultimo aggiornamento: ${new Date().toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                </div>`;
+                
+                tableContainer.innerHTML = tableHTML;
+                
+                // Update header with current fleet's total count
+                const now = new Date();
+                const displayCount = currentFleetName ? total_count : this.fleetRotationData.total_count;
+                document.getElementById('last-updated').innerHTML = 
+                    `Ultimo aggiornamento: ${now.toLocaleTimeString()}<br/>Totale veicoli: ${displayCount}`;
+            },
+            
+            // Reset all filters
+            resetFilters: function() {
+                document.getElementById('search-input').value = '';
+                
+                // Resume fleet rotation when clearing search
+                this.startFleetRotation();
+                app.fetchData();
+            },
+            
+            // Handle search input
+            handleSearchInput: function(event) {
+                // Pause fleet rotation when searching
+                if (this.rotationTimer) {
+                    clearTimeout(this.rotationTimer);
+                }
+                
+                // Debounce implementation
+                clearTimeout(app.searchTimeout);
+                app.searchTimeout = setTimeout(function() {
+                    app.fetchData();
+                }, 500);
+            },
+            
+            // Check if a fleet has any vehicles
+            hasFleetRecords: function(fleetName) {
+                if (!this.fleetRotationData) return false;
+                
+                const filteredData = this.filterDataByFleet(this.fleetRotationData, fleetName);
+                return filteredData.total_count > 0;
+            },
+            
+            // Start fleet rotation cycle
+            startFleetRotation: function() {
+                // Start with the first fleet that has records
+                this.currentFleetIndex = -1; // Start at -1 so findNextFleetWithRecords starts at 0
+                this.isShowingAll = false;
+                this.findNextFleetWithRecords();
+                this.rotateFleet();
+            },
+            
+            // Rotate through fleets
+            rotateFleet: function() {
+                if (!this.fleetRotationData) {
+                    // Retry in 1 second if data not ready
+                    setTimeout(() => this.rotateFleet(), 1000);
+                    return;
+                }
+                
+                if (this.isShowingAll) {
+                    // After showing all for 2 minutes (120 seconds), go to first fleet
+                    this.currentFleetIndex = 0;
+                    this.isShowingAll = false;
+                    
+                    // Find next fleet with records
+                    this.findNextFleetWithRecords();
+                    this.renderCurrentFleet();
+                    
+                    // Next rotation in 30 seconds
+                    setTimeout(() => this.rotateFleet(), 30000);
+                } else {
+                    // Show current fleet for 30 seconds
+                    this.renderCurrentFleet();
+                    
+                    // Move to next fleet with records
+                    this.findNextFleetWithRecords();
+                    
+                    if (this.currentFleetIndex >= this.fleetList.length) {
+                        // Show all fleets for 2 minutes (120 seconds)
+                        this.isShowingAll = true;
+                        this.renderCurrentFleet(); // Show all immediately
+                        setTimeout(() => this.rotateFleet(), 120000); // Wait 120s before cycling back
+                    } else {
+                        // Next fleet in 30 seconds
+                        setTimeout(() => this.rotateFleet(), 30000);
+                    }
+                }
+            },
+            
+            // Find next fleet that has records
+            findNextFleetWithRecords: function() {
+                let attempts = 0;
+                const maxAttempts = this.fleetList.length;
+                
+                do {
+                    this.currentFleetIndex++;
+                    attempts++;
+                    
+                    // If we've gone through all fleets, reset to show all
+                    if (this.currentFleetIndex >= this.fleetList.length || attempts >= maxAttempts) {
+                        this.currentFleetIndex = this.fleetList.length; // This will trigger "show all"
+                        break;
+                    }
+                } while (!this.hasFleetRecords(this.fleetList[this.currentFleetIndex]));
+            },
+            
+            // Render current fleet or all fleets
+            renderCurrentFleet: function() {
+                if (!this.fleetRotationData) return;
+                
+                if (this.isShowingAll) {
+                    // Show all fleets
+                    this.renderGrid(this.fleetRotationData, 'TUTTE LE FLOTTE');
+                } else {
+                    // Filter and show specific fleet
+                    const currentFleet = this.fleetList[this.currentFleetIndex];
+                    const filteredData = this.filterDataByFleet(this.fleetRotationData, currentFleet);
+                    this.renderGrid(filteredData, currentFleet);
+                }
+            },
+            
+            // Filter data to show only vehicles from specific fleet
+            filterDataByFleet: function(data, targetFleet) {
+                const filtered = {
+                    status_columns: [], // Will be populated with only columns that have vehicles
+                    status_vehicles: {},
+                    status_counts: {},
+                    total_count: 0
+                };
+                
+                // Filter vehicles by fleet and only include columns with vehicles
+                for (const status of data.status_columns) {
+                    const vehicles = data.status_vehicles[status] || [];
+                    const filteredVehicles = vehicles.filter(vehicle => {
+                        if (!vehicle.flotta) {
+                            return targetFleet === 'ALTRE';
+                        }
+                        
+                        const flottaUpper = vehicle.flotta.toUpperCase();
+                        if (targetFleet === 'ALTRE') {
+                            // Show vehicles that don't match any specific fleet
+                            return !this.fleetList.slice(0, -1).some(fleet => 
+                                flottaUpper.includes(fleet)
+                            );
+                        } else {
+                            return flottaUpper.includes(targetFleet);
+                        }
+                    });
+                    
+                    // Only include columns that have vehicles for this flotta
+                    if (filteredVehicles.length > 0) {
+                        filtered.status_columns.push(status);
+                        filtered.status_vehicles[status] = filteredVehicles;
+                        filtered.status_counts[status] = filteredVehicles.length;
+                        filtered.total_count += filteredVehicles.length;
+                    }
+                }
+                
+                return filtered;
+            }
+        };
+        
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            app.init();
+        });
+    </script>
+</body>
+</html> 
